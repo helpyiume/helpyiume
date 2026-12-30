@@ -61,8 +61,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import coil.compose.AsyncImage
+import com.example.BuildConfig
 import com.example.R
+import com.example.readDebugAppCheckToken
+import com.example.saveDebugAppCheckToken
 import com.example.data.AppMode
 import com.example.data.KidColorOption
 
@@ -353,6 +369,92 @@ fun FriendlyErrorCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(text = stringResource(R.string.chat_error_retry))
+            }
+
+            if (BuildConfig.DEBUG && message.contains("app check", ignoreCase = true)) {
+                val context = LocalContext.current
+                var showTokenDialog by remember { mutableStateOf(false) }
+
+                OutlinedButton(
+                    onClick = { showTokenDialog = true },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("app_check_debug_token_button"),
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Text(text = "Cod Debug App Check")
+                }
+
+                if (showTokenDialog) {
+                    val currentToken = remember { readDebugAppCheckToken(context).orEmpty() }
+                    var inputToken by remember { mutableStateOf(currentToken) }
+
+                    AlertDialog(
+                        onDismissRequest = { showTokenDialog = false },
+                        title = { Text("Cod Debug App Check") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(
+                                    text = "Copiază codul de mai jos în Firebase → App Check → Apps → Helptiume → ⋮ → Manage debug tokens → Add debug token, sau lipește un cod generat în Firebase.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                                OutlinedTextField(
+                                    value = inputToken,
+                                    onValueChange = { inputToken = it },
+                                    label = { Text("Debug Token") },
+                                    singleLine = false,
+                                    maxLines = 3,
+                                    textStyle = MaterialTheme.typography.bodySmall.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("app_check_token_input"),
+                                )
+                                if (inputToken.isNotBlank()) {
+                                    TextButton(
+                                        onClick = {
+                                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                            cm?.setPrimaryClip(ClipData.newPlainText("App Check Debug Token", inputToken.trim()))
+                                            Toast.makeText(context, "Cod copiat!", Toast.LENGTH_SHORT).show()
+                                        },
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) {
+                                        Text("Copiază codul")
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    val saved = saveDebugAppCheckToken(context, inputToken)
+                                    if (saved) {
+                                        Toast.makeText(
+                                            context,
+                                            "Salvat! Închide și redeschide aplicația o dată.",
+                                            Toast.LENGTH_LONG,
+                                        ).show()
+                                        showTokenDialog = false
+                                    } else {
+                                        Toast.makeText(context, "Cod invalid.", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Salvează")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { showTokenDialog = false },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Închide")
+                            }
+                        },
+                    )
+                }
             }
         }
     }

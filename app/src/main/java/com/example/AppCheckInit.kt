@@ -72,3 +72,35 @@ private fun installRecaptchaProvider(context: Context): Boolean {
     Log.d(TAG, "RecaptchaAppCheckProviderFactory installed.")
     return true
 }
+
+fun readDebugAppCheckToken(context: Context): String? {
+    if (!BuildConfig.DEBUG) return null
+    return runCatching {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            FirebaseApp.initializeApp(context)
+        }
+        val persistenceKey = FirebaseApp.getInstance().persistenceKey
+        val prefs = context.getSharedPreferences(
+            "$DEBUG_STORE_PREFIX$persistenceKey",
+            Context.MODE_PRIVATE
+        )
+        prefs.getString(DEBUG_SECRET_KEY, null)?.takeIf { it.isNotBlank() }
+    }.getOrNull()
+}
+
+fun saveDebugAppCheckToken(context: Context, rawToken: String): Boolean {
+    if (!BuildConfig.DEBUG) return false
+    val cleaned = rawToken.trim()
+    if (cleaned.length < 8) return false
+    return runCatching {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            FirebaseApp.initializeApp(context)
+        }
+        val persistenceKey = FirebaseApp.getInstance().persistenceKey
+        val prefs = context.getSharedPreferences(
+            "$DEBUG_STORE_PREFIX$persistenceKey",
+            Context.MODE_PRIVATE
+        )
+        prefs.edit().putString(DEBUG_SECRET_KEY, cleaned).commit()
+    }.getOrDefault(false)
+}
