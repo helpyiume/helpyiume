@@ -1,0 +1,6 @@
+{
+  "name": "Helptiume",
+  "description": "Helptiume: asistent AI Tume (text și voce, limbi globale și harta României pe județe), prieteni reali pe Bump, povești și quiz-uri pentru copii și adolescenți.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,265 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public searchable Bump profile with NO PII (no email, phone, or address). Users choose their own display name and handle.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "username": {
+          "type": "string",
+          "description": "Lowercase searchable handle (letters, digits, underscore, dot; 3-24 chars)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Chosen friendly display name shown to friends (2-30 chars)."
+        },
+        "searchName": {
+          "type": "string",
+          "description": "Lowercase display name used for prefix search."
+        },
+        "ageTier": {
+          "type": "string",
+          "enum": ["kids", "junior", "teens"],
+          "description": "Age category: kids (sub 10), junior (10-13), teens (14+)."
+        },
+        "colorId": {
+          "type": "string",
+          "description": "Selected theme accent color ID."
+        },
+        "moodId": {
+          "type": "string",
+          "description": "Selected daily mood ID."
+        },
+        "statusText": {
+          "type": "string",
+          "description": "Short Bump-style status note (0-60 chars)."
+        },
+        "totalBumps": {
+          "type": "integer",
+          "description": "Total Bump count sent by this user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": [
+        "userId",
+        "username",
+        "displayName",
+        "searchName",
+        "ageTier",
+        "colorId",
+        "moodId",
+        "statusText",
+        "totalBumps",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request or accepted Bump friendship between two authenticated users.",
+      "type": "object",
+      "properties": {
+        "memberUids": {
+          "type": "array",
+          "description": "Exactly two participant UIDs sorted alphabetically."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of the user who sent the friend request."
+        },
+        "receiverId": {
+          "type": "string",
+          "description": "UID of the user who received the friend request."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name snapshot of sender."
+        },
+        "senderColorId": {
+          "type": "string",
+          "description": "Color ID snapshot of sender."
+        },
+        "receiverName": {
+          "type": "string",
+          "description": "Display name snapshot of receiver."
+        },
+        "receiverColorId": {
+          "type": "string",
+          "description": "Color ID snapshot of receiver."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted"],
+          "description": "Friendship status."
+        },
+        "bumpCount": {
+          "type": "integer",
+          "description": "Number of Bump interactions between these two friends."
+        },
+        "lastBumpBy": {
+          "type": "string",
+          "description": "UID of the friend who sent the latest Bump."
+        },
+        "lastBumpAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest Bump."
+        },
+        "lastMessageText": {
+          "type": "string",
+          "description": "Short preview of the latest message."
+        },
+        "lastMessageSenderId": {
+          "type": "string",
+          "description": "UID of sender of the latest message."
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": [
+        "memberUids",
+        "senderId",
+        "receiverId",
+        "senderName",
+        "senderColorId",
+        "receiverName",
+        "receiverColorId",
+        "status",
+        "bumpCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendMessage": {
+      "title": "FriendMessage",
+      "description": "Real-time text or Bump message inside an accepted friendship.",
+      "type": "object",
+      "properties": {
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized list of both participant UIDs for flat rule evaluation."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of the message author."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name snapshot of the author."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body (1-500 chars)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["text", "bump"],
+          "description": "Message kind: normal text or Bump reaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "memberUids",
+        "senderId",
+        "senderName",
+        "text",
+        "kind",
+        "createdAt"
+      ]
+    },
+    "AdminAccessConfig": {
+      "title": "AdminAccessConfig",
+      "description": "Salted double-SHA256 hash of the owner-defined secret admin code. Readable and writable ONLY by verified owner/admins.",
+      "type": "object",
+      "properties": {
+        "salt": { "type": "string", "description": "Random salt string generated when setting or rotating the code." },
+        "codeDoubleHash": { "type": "string", "description": "Lowercase SHA-256 hex digest of salt + ':' + clientCodeProof." },
+        "enabled": { "type": "boolean", "description": "Whether new admin claims with the code are currently accepted." },
+        "updatedBy": { "type": "string", "description": "UID of the owner/admin who updated the code." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest update." }
+      },
+      "required": ["salt", "codeDoubleHash", "enabled", "updatedBy", "updatedAt"]
+    },
+    "AdminAnnouncement": {
+      "title": "AdminAnnouncement",
+      "description": "Global announcement banner displayed on HomeScreen to signed-in users. Writable ONLY by owner/admins.",
+      "type": "object",
+      "properties": {
+        "message": { "type": "string", "description": "Announcement text (0-240 chars)." },
+        "active": { "type": "boolean", "description": "Whether the banner is currently visible." },
+        "updatedBy": { "type": "string", "description": "UID of the owner/admin who edited the announcement." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest update." }
+      },
+      "required": ["message", "active", "updatedBy", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Verified administrator grant document keyed by UID. Created by owner or valid double-hashed admin code proof.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the granted administrator." },
+        "displayName": { "type": "string", "description": "Display name shown in the admin list." },
+        "role": { "type": "string", "enum": ["owner", "admin"], "description": "Role level." },
+        "codeProof": { "type": "string", "description": "Client-side SHA-256 hex digest used to claim access (never plaintext)." },
+        "grantedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when access was granted." }
+      },
+      "required": ["userId", "displayName", "role", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Zero-PII searchable directory of user handles and display names for Bump friend discovery."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Pairwise friend requests and accepted Bump friendships keyed by sorted UIDs."
+    },
+    "/friendships/{friendshipId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/FriendMessage" },
+      "description": "Real-time append-only chat and Bump messages between accepted friends."
+    },
+    "/admin_config/access": {
+      "schema": { "$ref": "#/entities/AdminAccessConfig" },
+      "description": "Private server-verified salted hash of the secret admin code."
+    },
+    "/admin_config/announcement": {
+      "schema": { "$ref": "#/entities/AdminAnnouncement" },
+      "description": "Global HomeScreen banner managed by admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Verified admin role grants."
+    }
+  }
+}

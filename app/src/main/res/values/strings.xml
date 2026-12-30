@@ -1,0 +1,135 @@
+<resources>
+    <string name="app_name">Helptiume</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Acasă</string>
+    <string name="nav_chat">Tume</string>
+    <string name="nav_friends">Prieteni</string>
+    <string name="nav_stories">Povești</string>
+    <string name="nav_quiz">Quiz</string>
+
+    <!-- Home -->
+    <string name="home_greeting_default">Salut, exploratorule!</string>
+    <string name="home_greeting_named">Salut, %1$s!</string>
+    <string name="home_subtitle">Eu sunt Tume din Helptiume. Învățăm, vorbim și ne distrăm în liniște.</string>
+    <string name="home_badge_safe">Spațiu sigur • %1$d ani</string>
+    <string name="home_quick_ideas">Idei rapide de explorat</string>
+    <string name="home_action_chat_title">Vorbește cu Tume</string>
+    <string name="home_action_chat_desc">Întrebări, teme pas cu pas și un prieten mereu aici</string>
+    <string name="home_action_friends_title">Prieteni &amp; Bump</string>
+    <string name="home_action_friends_desc">Caută prieteni reali după nume, trimite Bump și vorbiți live</string>
+    <string name="home_action_story_title">Povești Magice</string>
+    <string name="home_action_story_desc">Inventează povești calde cu eroii tăi preferați</string>
+    <string name="home_action_quiz_title">Quiz de Curiozitate</string>
+    <string name="home_action_quiz_desc">Joacă-te cu întrebări vesele și adună steluțe</string>
+    <string name="cd_mascot_tume">Emblema Helptiume</string>
+    <string name="cd_settings_button">Setări</string>
+    <string name="cd_stars_badge">Steluțe câștigate: %1$d</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Vorbește cu %1$s</string>
+    <string name="chat_input_hint">Scrie un mesaj pentru %1$s…</string>
+    <string name="chat_send">Trimite</string>
+    <string name="chat_clear">Conversație nouă</string>
+    <string name="chat_friends_chip">Prieteni</string>
+    <string name="chat_read_aloud">Ascultă</string>
+    <string name="chat_stop_reading">Oprește</string>
+    <string name="chat_welcome">Bună! Sunt Tume din Helptiume, prietenul tău AI.\n\nPoți să mă întrebi orice despre școală, animale, spațiu, povești sau cum te simți azi!</string>
+    <string name="chat_welcome_friend">Bună! Sunt %1$s. %2$s\n\nCu ce începem azi?</string>
+    <string name="chat_privacy_reminder">Mică regulă de siguranță: nu scrie aici numărul de telefon, adresa de email, parola sau unde locuiești. Hai să vorbim despre lucruri cool și sigure!</string>
+    <string name="chat_typing">%1$s se gândește…</string>
+    <string name="chat_error_retry">Încearcă din nou</string>
+    <string name="chat_timeout_error">M-am gândit un pic cam mult. Hai să încercăm din nou!</string>
+    <string name="chat_empty_error">Nu am primit un răspuns acum. Încearcă o altă întrebare!</string>
+
+    <!-- Friends / Bump -->
+    <string name="friends_title">Prieteni &amp; Bump</string>
+    <string name="friends_subtitle">Caută prieteni reali după nume, trimite Bump și vorbiți live.</string>
+    <string name="friends_mood_title">Cum te simți azi?</string>
+    <string name="friends_bump_counter">%1$d Bump-uri</string>
+    <string name="friends_bump_button">Bump!</string>
+    <string name="friends_bumped_toast">Ai trimis un Bump către %1$s! +1 steluță</string>
+    <string name="friends_chat_button">Vorbește</string>
+    <string name="friends_active_badge">În chat</string>
+    <string name="friends_ai_note">Zona Bump conectează doar conturi reale — email-ul rămâne privat, ceilalți văd doar numele și detaliile opționale alese.</string>
+
+    <!-- Stories -->
+    <string name="stories_title">Atelier de Povești</string>
+    <string name="stories_subtitle">Alege ingredientele și Tume țese o poveste doar pentru tine.</string>
+    <string name="stories_pick_hero">1. Cine este eroul?</string>
+    <string name="stories_pick_place">2. Unde se întâmplă?</string>
+    <string name="stories_pick_lesson">3. Ce învățăm din poveste?</string>
+    <string name="stories_extra_label">Detaliu magic (opțional)</string>
+    <string name="stories_extra_hint">Ex: un cățeluș alb sau o cheie aurie</string>
+    <string name="stories_generate">Creează povestea!</string>
+    <string name="stories_new">Altă poveste</string>
+    <string name="stories_loading">Tume pregătește povestea magică…</string>
+    <string name="stories_moral_label">Morala poveștii</string>
+    <string name="stories_question_label">De gândit împreună</string>
+    <string name="cd_story_banner">Ilustrație geometrică modernă cu o carte deschisă și raze de lumină</string>
+
+    <!-- Quiz -->
+    <string name="quiz_title">Quiz de Curiozitate</string>
+    <string name="quiz_subtitle">Alege un subiect și câștigă steluțe la fiecare răspuns!</string>
+    <string name="quiz_start">Începe quiz-ul!</string>
+    <string name="quiz_loading">Pregătim întrebări vesele…</string>
+    <string name="quiz_progress">Întrebarea %1$d din %2$d</string>
+    <string name="quiz_next">Următoarea întrebare</string>
+    <string name="quiz_finish">Vezi rezultatul!</string>
+    <string name="quiz_play_again">Joacă din nou</string>
+    <string name="quiz_change_topic">Alt subiect</string>
+    <string name="quiz_correct_title">Bravo! Răspuns corect!</string>
+    <string name="quiz_try_again_title">Aproape! Hai să aflăm împreună:</string>
+    <string name="quiz_result_title">Super aventură!</string>
+    <string name="quiz_result_score">Ai răspuns corect la %1$d din %2$d întrebări</string>
+    <string name="quiz_stars_earned">+%1$d steluțe câștigate</string>
+    <string name="cd_quiz_banner">Ilustrație geometrică modernă cu un astrolab și prismă de lumină</string>
+
+    <!-- Settings (No Parent Gate — peaceful direct access!) -->
+    <string name="settings_title">Spațiul tău sigur</string>
+    <string name="settings_subtitle">Personalizează Helptiume așa cum îți place ție.</string>
+    <string name="settings_age_label">Vârsta ta: %1$d ani</string>
+    <string name="settings_age_helper">Fără verificări complicate — Tume își adaptează răspunsurile la vârsta aleasă.</string>
+    <string name="parent_nickname_label">Poreclă sau prenume (opțional)</string>
+    <string name="parent_nickname_hint">Ex: Maya, Alex (evită numele complet)</string>
+    <string name="parent_nickname_helper">Păstrat doar pe acest telefon, niciodată trimis în cloud.</string>
+    <string name="parent_short_answers">Răspunsuri scurte și ușor de citit</string>
+    <string name="parent_short_answers_desc">Perfect când vrei explicații rapide și simple.</string>
+    <string name="parent_privacy_guard">Protecție date personale în chat</string>
+    <string name="parent_privacy_guard_desc">Oprește mesajele cu telefon, email sau adresă și amintește blând să le păstrezi private.</string>
+    <string name="parent_clear_chat">Șterge conversația curentă</string>
+    <string name="parent_clear_done">Conversația a fost ștearsă.</string>
+    <string name="parent_safety_card_title">Cum rămâne Helptiume sigur?</string>
+    <string name="parent_safety_point_1">Fără reclame și fără achiziții ascunse.</string>
+    <string name="parent_safety_point_2">Filtre stricte de siguranță AI pentru conversațiile cu Tume (4–17 ani).</string>
+    <string name="parent_safety_point_3">Prietenii Bump sunt oameni reali: adaugi persoane cunoscute după nume, fără email sau locație publică.</string>
+    <string name="parent_safety_point_4">Poți crea profilul Bump doar cu numele; restul detaliilor sunt opționale.</string>
+    <string name="parent_save_back">Înapoi la Helptiume</string>
+    <string name="cd_back">Înapoi</string>
+
+    <!-- Onboarding & Personalization -->
+    <string name="onboarding_title">Bună! Eu sunt Tume</string>
+    <string name="onboarding_subtitle">Bine ai venit în Helptiume! Spune-mi câteva lucruri simple despre tine:</string>
+    <string name="onboarding_boy">Sunt băiat</string>
+    <string name="onboarding_girl">Sunt fată</string>
+    <string name="onboarding_age_title">Câți ani ai? (%1$d ani)</string>
+    <string name="onboarding_pick_color_boy">Alege culoarea ta preferată</string>
+    <string name="onboarding_pick_color_girl">Alege culoarea ta preferată</string>
+    <string name="onboarding_start">Hai să începem!</string>
+    <string name="color_picker_title">Culori și profil</string>
+    <string name="color_picker_subtitle">Apasă pe un pătrățel colorat pentru a schimba toată aplicația.</string>
+    <string name="cd_color_palette">Schimbă culoarea aplicației</string>
+    <string name="parent_profile_label">Profil și paletă de culori</string>
+
+    <!-- Child / Parent Mode Switcher & Parent AI Mode -->
+    <string name="mode_child_cd">Mod copil</string>
+    <string name="mode_parent_cd">Mod părinte</string>
+    <string name="parent_mode_title">Helptiume • Părinți</string>
+    <string name="parent_mode_subtitle">Asistentul tău calm pentru idei, planificare și viață de familie</string>
+    <string name="parent_mode_tab_chat">Asistent</string>
+    <string name="parent_mode_tab_child">Profil copil</string>
+    <string name="parent_mode_welcome">Bun venit în modul părinte! Eu sunt Tume.\n\nAici vorbim direct și eficient: idei de mese, planificare zilnică, mesaje, sfaturi de parenting sau explicații pentru temele copilului.</string>
+    <string name="parent_mode_input_hint">Întreabă orice… (planuri, idei, rețete, mesaje)</string>
+    <string name="parent_mode_quick_title">Sugestii rapide pentru părinți</string>
+    <string name="parent_mode_stats_summary">Copil: %1$d ani • %2$d steluțe • %3$d Bump-uri</string>
+</resources>

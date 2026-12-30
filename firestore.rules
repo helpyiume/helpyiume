@@ -1,0 +1,339 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn() &&
+             request.auth.token.email == 'bvictorilie@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isOwner() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidSha256Hex(val) {
+      return val is string && val.size() == 64 && val.matches('^[a-f0-9]{64}$');
+    }
+
+    function hasValidAdminCodeProof(proof) {
+      let cfgPath = /databases/$(database)/documents/admin_config/access;
+      return isValidSha256Hex(proof) &&
+             exists(cfgPath) &&
+             get(cfgPath).data.enabled == true &&
+             hashing.sha256((get(cfgPath).data.salt + ':' + proof).toUtf8()).toHexString().lower() == get(cfgPath).data.codeDoubleHash;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isRecentServerTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidUsername(name) {
+      return name is string && name.size() >= 3 && name.size() <= 24 && name.matches('^[a-z0-9_.]+$');
+    }
+
+    function isValidDisplayName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 30;
+    }
+
+    function isValidColorId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 30;
+    }
+
+    function isValidAgeTier(tier) {
+      return tier in ['kids', 'junior', 'teens'];
+    }
+
+    function isValidMoodId(mood) {
+      return mood is string && mood.size() >= 2 && mood.size() <= 24;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidUsername(data.username) &&
+             isValidDisplayName(data.displayName) &&
+             data.searchName is string && data.searchName.size() >= 2 && data.searchName.size() <= 30 &&
+             isValidAgeTier(data.ageTier) &&
+             isValidColorId(data.colorId) &&
+             isValidMoodId(data.moodId) &&
+             data.statusText is string && data.statusText.size() <= 60 &&
+             data.totalBumps is int && data.totalBumps >= 0 && data.totalBumps <= 1000000 &&
+             isRecentServerTimestamp(data.createdAt) &&
+             isRecentServerTimestamp(data.updatedAt);
+    }
+
+    function isValidFriendship(data) {
+      return data.memberUids is list &&
+             data.memberUids.size() == 2 &&
+             data.memberUids[0] is string && data.memberUids[0].size() >= 1 &&
+             data.memberUids[1] is string && data.memberUids[1].size() >= 1 &&
+             data.memberUids[0] != data.memberUids[1] &&
+             data.senderId is string && data.senderId in data.memberUids &&
+             data.receiverId is string && data.receiverId in data.memberUids &&
+             data.senderId != data.receiverId &&
+             isValidDisplayName(data.senderName) &&
+             isValidColorId(data.senderColorId) &&
+             isValidDisplayName(data.receiverName) &&
+             isValidColorId(data.receiverColorId) &&
+             data.status in ['pending', 'accepted'] &&
+             data.bumpCount is int && data.bumpCount >= 0 && data.bumpCount <= 1000000 &&
+             (!('lastBumpBy' in data) || (data.lastBumpBy is string && data.lastBumpBy in data.memberUids)) &&
+             (!('lastBumpAt' in data) || isRecentServerTimestamp(data.lastBumpAt)) &&
+             (!('lastMessageText' in data) || (data.lastMessageText is string && data.lastMessageText.size() <= 200)) &&
+             (!('lastMessageSenderId' in data) || (data.lastMessageSenderId is string && data.lastMessageSenderId in data.memberUids)) &&
+             (!('lastMessageAt' in data) || isRecentServerTimestamp(data.lastMessageAt)) &&
+             isRecentServerTimestamp(data.createdAt) &&
+             isRecentServerTimestamp(data.updatedAt);
+    }
+
+    function isValidFriendMessage(data) {
+      return data.memberUids is list &&
+             data.memberUids.size() == 2 &&
+             data.memberUids[0] is string && data.memberUids[0].size() >= 1 &&
+             data.memberUids[1] is string && data.memberUids[1].size() >= 1 &&
+             data.senderId is string && data.senderId in data.memberUids &&
+             isValidDisplayName(data.senderName) &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             data.kind in ['text', 'bump'] &&
+             isRecentServerTimestamp(data.createdAt);
+    }
+
+    // --- PUBLIC NON-PII PROFILES (Bump friend search directory) ---
+    // Contains ONLY chosen nickname, handle, avatar color, mood, status & age tier.
+    // NO email, phone number, address, or Google identity PII is ever stored here.
+    match /public_profiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit <= 30;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'username', 'displayName', 'searchName',
+                         'ageTier', 'colorId', 'moodId', 'statusText',
+                         'totalBumps', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'username', 'displayName', 'searchName',
+                         'ageTier', 'colorId', 'moodId', 'statusText',
+                         'totalBumps', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().totalBumps == 0 &&
+                       isValidPublicProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidPublicProfile(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'username', 'displayName', 'searchName',
+                         'ageTier', 'colorId', 'moodId', 'statusText',
+                         'totalBumps', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+    }
+
+    // --- ADMIN CONFIG: SECRET ACCESS CODE HASH (OWNER/ADMIN ONLY) ---
+    match /admin_config/access {
+      allow get: if isAdmin();
+      allow list: if false;
+
+      allow create, update: if isAdmin() &&
+                               incoming().keys().hasAll(['salt', 'codeDoubleHash', 'enabled', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['salt', 'codeDoubleHash', 'enabled', 'updatedBy', 'updatedAt']) &&
+                               incoming().salt is string && incoming().salt.size() >= 16 && incoming().salt.size() <= 64 &&
+                               isValidSha256Hex(incoming().codeDoubleHash) &&
+                               incoming().enabled is bool &&
+                               incoming().updatedBy == request.auth.uid &&
+                               isRecentServerTimestamp(incoming().updatedAt);
+
+      allow delete: if isOwner();
+    }
+
+    // --- ADMIN CONFIG: GLOBAL ANNOUNCEMENT BANNER ---
+    match /admin_config/announcement {
+      allow get: if isSignedIn();
+      allow list: if false;
+
+      allow create, update: if isAdmin() &&
+                               incoming().keys().hasAll(['message', 'active', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['message', 'active', 'updatedBy', 'updatedAt']) &&
+                               incoming().message is string && incoming().message.size() <= 240 &&
+                               incoming().active is bool &&
+                               incoming().updatedBy == request.auth.uid &&
+                               isRecentServerTimestamp(incoming().updatedAt);
+
+      allow delete: if isAdmin();
+    }
+
+    // --- VERIFIED ADMIN ROLE GRANTS ---
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 40 &&
+                       incoming().role in ['owner', 'admin'] &&
+                       isRecentServerTimestamp(incoming().grantedAt) &&
+                       (
+                         (
+                           isOwner() &&
+                           incoming().keys().hasAll(['userId', 'displayName', 'role', 'grantedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'displayName', 'role', 'grantedAt'])
+                         ) ||
+                         (
+                           incoming().role == 'admin' &&
+                           incoming().keys().hasAll(['userId', 'displayName', 'role', 'codeProof', 'grantedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'displayName', 'role', 'codeProof', 'grantedAt']) &&
+                           hasValidAdminCodeProof(incoming().codeProof)
+                         )
+                       );
+
+      allow update: if false;
+      allow delete: if isOwner() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    // --- FRIENDSHIPS & FRIEND REQUESTS ---
+    match /friendships/{friendshipId} {
+      allow get: if isSignedIn() &&
+                    isValidId(friendshipId) &&
+                    request.auth.uid in existing().memberUids;
+
+      allow list: if isSignedIn() &&
+                     request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(friendshipId) &&
+                       incoming().keys().hasAll([
+                         'memberUids', 'senderId', 'receiverId',
+                         'senderName', 'senderColorId', 'receiverName', 'receiverColorId',
+                         'status', 'bumpCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'memberUids', 'senderId', 'receiverId',
+                         'senderName', 'senderColorId', 'receiverName', 'receiverColorId',
+                         'status', 'bumpCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFriendship(incoming()) &&
+                       request.auth.uid == incoming().senderId &&
+                       incoming().status == 'pending' &&
+                       incoming().bumpCount == 0 &&
+                       exists(/databases/$(database)/documents/public_profiles/$(incoming().receiverId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(friendshipId) &&
+                       isValidFriendship(incoming()) &&
+                       request.auth.uid in existing().memberUids &&
+                       incoming().memberUids == existing().memberUids &&
+                       incoming().senderId == existing().senderId &&
+                       incoming().receiverId == existing().receiverId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Receiver accepts a pending friend request
+                         (
+                           request.auth.uid == existing().receiverId &&
+                           existing().status == 'pending' &&
+                           incoming().status == 'accepted' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'receiverName', 'receiverColorId', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Either accepted friend sends a Bump
+                         (
+                           existing().status == 'accepted' &&
+                           incoming().status == 'accepted' &&
+                           incoming().lastBumpBy == request.auth.uid &&
+                           incoming().bumpCount == existing().bumpCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'lastBumpBy', 'lastBumpAt', 'bumpCount', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 3: Either accepted friend updates lastMessage preview
+                         (
+                           existing().status == 'accepted' &&
+                           incoming().status == 'accepted' &&
+                           incoming().lastMessageSenderId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'lastMessageText', 'lastMessageSenderId', 'lastMessageAt', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 4: Member refreshes their own displayed name/color snapshot
+                         (
+                           request.auth.uid == existing().senderId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'senderName', 'senderColorId', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           request.auth.uid == existing().receiverId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'receiverName', 'receiverColorId', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(friendshipId) &&
+                       request.auth.uid in existing().memberUids;
+
+      // --- REAL-TIME FRIEND CHAT MESSAGES (Append-only, denormalized memberUids) ---
+      match /messages/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(friendshipId) &&
+                      isValidId(messageId) &&
+                      request.auth.uid in existing().memberUids;
+
+        allow list: if isSignedIn() &&
+                       request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(friendshipId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'memberUids', 'senderId', 'senderName', 'text', 'kind', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'memberUids', 'senderId', 'senderName', 'text', 'kind', 'createdAt'
+                         ]) &&
+                         isValidFriendMessage(incoming()) &&
+                         request.auth.uid == incoming().senderId &&
+                         request.auth.uid in incoming().memberUids &&
+                         get(/databases/$(database)/documents/friendships/$(friendshipId)).data.status == 'accepted' &&
+                         request.auth.uid in get(/databases/$(database)/documents/friendships/$(friendshipId)).data.memberUids &&
+                         incoming().memberUids == get(/databases/$(database)/documents/friendships/$(friendshipId)).data.memberUids;
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}
