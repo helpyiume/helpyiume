@@ -281,8 +281,12 @@ class HelpTumeViewModel(application: Application) : AndroidViewModel(application
             } catch (e: Exception) {
                 Log.e(TAG, "Chat failed", e)
                 removeIncompleteBubble(streamingMsgId)
-                _chatError.value = e.localizedMessage
-                    ?: getApplication<Application>().getString(R.string.chat_empty_error)
+                val raw = e.localizedMessage.orEmpty()
+                _chatError.value = if (raw.contains("SAFETY", ignoreCase = true)) {
+                    "Hai să încercăm să reformulăm întrebarea într-un mod prietenos!"
+                } else {
+                    raw.ifBlank { getApplication<Application>().getString(R.string.chat_empty_error) }
+                }
                 _lastFailedPrompt.value = text
             } finally {
                 _isChatLoading.value = false
@@ -346,8 +350,13 @@ class HelpTumeViewModel(application: Application) : AndroidViewModel(application
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Story generation failed", e)
+                val raw = e.localizedMessage.orEmpty()
                 _storyState.value = StoryUiState.Error(
-                    e.localizedMessage ?: getApplication<Application>().getString(R.string.chat_empty_error)
+                    if (raw.contains("SAFETY", ignoreCase = true)) {
+                        "Hai să alegem un erou și o aventură prietenoasă și încercăm din nou!"
+                    } else {
+                        raw.ifBlank { getApplication<Application>().getString(R.string.chat_empty_error) }
+                    }
                 )
             }
         }
@@ -382,8 +391,13 @@ class HelpTumeViewModel(application: Application) : AndroidViewModel(application
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Quiz generation failed", e)
+                val raw = e.localizedMessage.orEmpty()
                 _quizState.value = QuizUiState.Error(
-                    e.localizedMessage ?: getApplication<Application>().getString(R.string.chat_empty_error)
+                    if (raw.contains("SAFETY", ignoreCase = true)) {
+                        "Hai să alegem alt subiect prietenos pentru quiz!"
+                    } else {
+                        raw.ifBlank { getApplication<Application>().getString(R.string.chat_empty_error) }
+                    }
                 )
             }
         }
@@ -594,8 +608,12 @@ class HelpTumeViewModel(application: Application) : AndroidViewModel(application
                 _parentChatMessages.value = _parentChatMessages.value.filterNot {
                     it.id == streamingMsgId && it.isStreaming
                 }
-                _parentChatError.value = e.localizedMessage
-                    ?: getApplication<Application>().getString(R.string.chat_empty_error)
+                val raw = e.localizedMessage.orEmpty()
+                _parentChatError.value = if (raw.contains("SAFETY", ignoreCase = true)) {
+                    "Te rog reformulează întrebarea pentru a putea răspunde."
+                } else {
+                    raw.ifBlank { getApplication<Application>().getString(R.string.chat_empty_error) }
+                }
                 _lastFailedParentPrompt.value = text
             } finally {
                 _isParentChatLoading.value = false

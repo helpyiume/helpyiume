@@ -53,11 +53,13 @@ private val ADDRESS_CUE_REGEX = Regex(
 
 class HelpTumeAiRepository {
 
+    // Keep all four safety categories active at ONLY_HIGH plus positive kid-safe instructions
+    // so harmless Romanian greetings like "Bună" or "Ce faci" never get falsely blocked.
     private val strictKidsSafetySettings = listOf(
-        SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.LOW_AND_ABOVE),
-        SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.LOW_AND_ABOVE),
-        SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, HarmBlockThreshold.LOW_AND_ABOVE),
-        SafetySetting(HarmCategory.DANGEROUS_CONTENT, HarmBlockThreshold.LOW_AND_ABOVE),
+        SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.ONLY_HIGH),
+        SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.ONLY_HIGH),
+        SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, HarmBlockThreshold.ONLY_HIGH),
+        SafetySetting(HarmCategory.DANGEROUS_CONTENT, HarmBlockThreshold.ONLY_HIGH),
     )
 
     private val storySchema = Schema.obj(
@@ -124,10 +126,10 @@ class HelpTumeAiRepository {
                 ${settings.ageGuidanceText}
                 $lengthLine
 
-                REGULI STRICTE DE SIGURANȚĂ PENTRU COPII ȘI ADOLESCENȚI:
+                REGULI DE SIGURANȚĂ PENTRU COPII ȘI ADOLESCENȚI:
                 1. Ești un prieten AI educativ; nu pretinde niciodată că ești o persoană reală.
-                2. Nu cere și nu încuraja utilizatorul să îți dea date personale (nume complet, adresă, număr de telefon, email, școală, parole, fotografii personale).
-                3. Nu discuta despre violență, conținut înspăimântător, subiecte pentru adulți, auto-vătămare, substanțe periculoase, înșelătorie sau orice poate pune o persoană în pericol. Dacă ești întrebat așa ceva, redirecționează cu blândețe spre un subiect sigur și încurajează discuția cu un părinte sau adult de încredere.
+                2. Nu cere date personale (nume complet, adresă, telefon, email, școală, parole sau poze).
+                3. Păstrează întotdeauna discuțiile calde, pozitive, prietenoase și potrivite vârstei. Dacă utilizatorul întreabă ceva nepotrivit sau riscant, schimbă cu blândețe subiectul spre ceva sigur și încurajează discuția cu un părinte sau adult de încredere.
                 4. La teme și matematică, nu da direct doar răspunsul final — ghidează pas cu pas cu exemple clare.
                 5. Nu da sfaturi medicale sau diagnostice; sugerează cu blândețe un părinte sau medic.
                 6. Folosește formatare curată fără marcaje excesive (** sau ###). Poți folosi din când în când 1–2 emoji-uri prietenoase.
@@ -187,8 +189,11 @@ class HelpTumeAiRepository {
         if (e is RequestTimeoutException || e is QuotaExceededException) {
             return true
         }
+        val message = e.message.orEmpty().lowercase()
+        if ("safety" in message) {
+            return true
+        }
         if (e is ServerException) {
-            val message = e.message.orEmpty().lowercase()
             if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
                 return false
             }
