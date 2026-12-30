@@ -1,14 +1,19 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Groups
@@ -54,6 +59,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
+import com.example.StartupCrashGuard
 import com.example.data.AdminRepository
 import com.example.data.AppMode
 import com.example.data.SocialRepository
@@ -94,11 +100,17 @@ fun HelpTumeApp(viewModel: HelpTumeViewModel) {
     val isPrefsLoaded by viewModel.isPreferencesLoaded.collectAsStateWithLifecycle()
     val isParentMode = settings.hasCompletedOnboarding && settings.appMode == AppMode.PARENT
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
+    val context = LocalContext.current
+    var lastCrashSummary by remember { mutableStateOf(StartupCrashGuard.consumeLastCrash(context)) }
+    val firebaseAuthResult = remember { runCatching { Firebase.auth } }
+    val firebaseAuth = firebaseAuthResult.getOrNull()
+
+    var currentUser by remember(firebaseAuth) { mutableStateOf(firebaseAuth?.currentUser) }
+    DisposableEffect(firebaseAuth) {
+        if (firebaseAuth == null) return@DisposableEffect onDispose {}
         val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        firebaseAuth.addAuthStateListener(listener)
+        onDispose { firebaseAuth.removeAuthStateListener(listener) }
     }
 
     HelpTumeTheme(
@@ -106,6 +118,54 @@ fun HelpTumeApp(viewModel: HelpTumeViewModel) {
         ageTier = settings.ageTier,
         isParentMode = isParentMode,
     ) {
+        if (lastCrashSummary != null) {
+            AlertDialog(
+                onDismissRequest = { lastCrashSummary = null },
+                title = { Text("Raport eroare anterioară") },
+                text = {
+                    Text(
+                        text = lastCrashSummary.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { lastCrashSummary = null }) {
+                        Text("OK")
+                    }
+                },
+            )
+        }
+
+        if (firebaseAuth == null) {
+            val reason = firebaseAuthResult.exceptionOrNull()?.localizedMessage
+                ?: "Configurația Firebase (google-services.json) lipsește sau nu este validă."
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "Helptiume nu a putut porni Firebase",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                        text = reason,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            return@HelpTumeTheme
+        }
+
         if (!isPrefsLoaded) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -119,7 +179,7 @@ fun HelpTumeApp(viewModel: HelpTumeViewModel) {
         val user = currentUser
         if (user == null || user.uid.isBlank()) {
             AuthScreen(
-                onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+                onAuthSuccess = { currentUser = firebaseAuth.currentUser },
             )
             return@HelpTumeTheme
         }

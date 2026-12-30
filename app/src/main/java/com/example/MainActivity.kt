@@ -12,6 +12,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Record any uncaught crash locally so standalone APKs can display the exact error next launch.
+        StartupCrashGuard.install(this)
+
         // Configure Firebase App Check with launch intent before any UI or ViewModel creation.
         configureAppCheck(this, intent)
 
