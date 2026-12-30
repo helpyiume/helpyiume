@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.Emergency
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -60,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.AppMode
@@ -72,8 +74,9 @@ import com.example.data.ParentSettings
 import com.example.ui.components.AnimatedThinkingDots
 import com.example.ui.components.FriendlyErrorCard
 import com.example.ui.components.ModeTogglePill
+import com.example.ui.components.ParentSosSetupTab
 
-private enum class ParentTab { CHAT, CHILD_PROFILE }
+private enum class ParentTab { CHAT, SOS, CHILD_PROFILE }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,6 +98,8 @@ fun ParentModeScreen(
     onUpdateProfileAndColor: (KidProfile, KidColorOption) -> Unit,
     onUpdateColor: (KidColorOption) -> Unit,
     onClearChildChat: () -> Unit,
+    onSaveEmergencyContact: (String, String, String, String, String) -> Unit = { _, _, _, _, _ -> },
+    onOpenSosDialog: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var activeTab by rememberSaveable { mutableStateOf(ParentTab.CHAT) }
@@ -155,12 +160,12 @@ fun ParentModeScreen(
                 )
             }
 
-            // Segmented compact switcher: Asistent AI | Profil copil
+            // Segmented compact switcher: Asistent AI | SOS | Profil copil
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ParentTabChip(
@@ -171,6 +176,15 @@ fun ParentModeScreen(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("parent_tab_chat"),
+                )
+                ParentTabChip(
+                    label = stringResource(R.string.parent_mode_tab_sos),
+                    icon = Icons.Rounded.Emergency,
+                    selected = activeTab == ParentTab.SOS,
+                    onClick = { activeTab = ParentTab.SOS },
+                    modifier = Modifier
+                        .weight(0.9f)
+                        .testTag("parent_tab_sos"),
                 )
                 ParentTabChip(
                     label = stringResource(R.string.parent_mode_tab_child),
@@ -371,6 +385,15 @@ fun ParentModeScreen(
                     }
                 }
 
+                ParentTab.SOS -> {
+                    ParentSosSetupTab(
+                        settings = settings,
+                        onSaveEmergencyContact = onSaveEmergencyContact,
+                        onTestSos = onOpenSosDialog,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
                 ParentTab.CHILD_PROFILE -> {
                     ParentSettingsScreen(
                         settings = settings,
@@ -412,7 +435,7 @@ private fun ParentTabChip(
         ),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -420,14 +443,16 @@ private fun ParentTabChip(
                 imageVector = icon,
                 contentDescription = null,
                 tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

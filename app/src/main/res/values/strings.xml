@@ -132,4 +132,39 @@
     <string name="parent_mode_input_hint">Întreabă orice… (planuri, idei, rețete, mesaje)</string>
     <string name="parent_mode_quick_title">Sugestii rapide pentru părinți</string>
     <string name="parent_mode_stats_summary">Copil: %1$d ani • %2$d steluțe • %3$d Bump-uri</string>
+
+    <!-- SOS & Parent Contact -->
+    <string name="parent_mode_tab_sos">SOS</string>
+    <string name="sos_card_title">SOS • Sună rapid părinții</string>
+    <string name="sos_card_subtitle_ready">Părinte: %1$s • %2$s</string>
+    <string name="sos_card_subtitle_empty">Apasă pentru 112 sau roagă părintele să-și salveze numărul</string>
+    <string name="sos_dialog_title">Ai nevoie de ajutor?</string>
+    <string name="sos_dialog_child_label">Copil: %1$s</string>
+    <string name="sos_dialog_parent_label">Contact părinte</string>
+    <string name="sos_dialog_note_label">Informație utilă</string>
+    <string name="sos_call_parent">Sună părintele</string>
+    <string name="sos_call_backup">Sună numărul 2</string>
+    <string name="sos_send_sms">Trimite SMS rapid</string>
+    <string name="sos_call_112">Sună 112 (Urgențe)</string>
+    <string name="sos_not_configured">Numărul părintelui nu este încă salvat. Deschide Modul Părinte → SOS ca să îl salveze.</string>
+    <string name="sos_open_parent_setup">Deschide Modul Părinte</string>
+    <string name="sos_close">Înapoi</string>
+    <string name="sos_setup_title">Contact de urgență (SOS)</string>
+    <string name="sos_setup_desc">Datele rămân doar pe acest telefon, nu sunt trimise în cloud. Copilul le vede și poate apela rapid dacă uită numărul sau se află în pericol.</string>
+    <string name="sos_parent_name_label">Numele părintelui</string>
+    <string name="sos_parent_name_hint">Ex: Mama Maria, Tata Andrei</string>
+    <string name="sos_parent_phone_label">Numărul de telefon al părintelui</string>
+    <string name="sos_parent_phone_hint">Ex: 0712 345 678</string>
+    <string name="sos_backup_phone_label">Al doilea număr (opțional)</string>
+    <string name="sos_backup_phone_hint">Ex: celălalt părinte sau bunicii</string>
+    <string name="sos_child_name_label">Numele copilului</string>
+    <string name="sos_child_name_hint">Ex: Victor</string>
+    <string name="sos_note_label">Notiță de siguranță (opțional)</string>
+    <string name="sos_note_hint">Ex: școală, punct de întâlnire sau adresă</string>
+    <string name="sos_save_button">Salvează datele SOS</string>
+    <string name="sos_saved_banner">Datele SOS au fost salvate pe acest telefon!</string>
+    <string name="sos_test_button">Vezi cum apare butonul SOS</string>
+    <string name="sos_dialer_hint">Apelul deschide tastatura telefonului cu numărul deja scris (fără permisiuni periculoase).</string>
+    <string name="sos_voice_title">Comandă vocală „Hei, Helptiume”</string>
+    <string name="sos_voice_desc">Android nu lasă aplicațiile obișnuite să asculte microfonul cu ecranul închis (ca Siri), pentru baterie și confidențialitate. În schimb, poți:\n• Spune „OK Google, deschide Helptiume” ca să deschizi aplicația cu vocea.\n• În chat la Tume, apasă microfonul și spune „ajutor”, „SOS” sau „sună mama” — se deschide direct ecranul SOS!</string>
 </resources>

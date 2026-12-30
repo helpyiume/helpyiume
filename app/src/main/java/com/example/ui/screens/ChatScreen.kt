@@ -88,6 +88,7 @@ import com.example.ui.components.AnimatedThinkingDots
 import com.example.ui.components.FriendlyErrorCard
 import com.example.ui.components.MascotAvatar
 import com.example.ui.components.ModeTogglePill
+import com.example.ui.components.isEmergencyVoiceCommand
 
 @Composable
 fun ChatScreen(
@@ -100,6 +101,7 @@ fun ChatScreen(
     speakingId: String?,
     onSendMessage: (String) -> Unit,
     onSendVoiceMessage: (String) -> Unit = onSendMessage,
+    onTriggerSos: () -> Unit = {},
     onRetry: () -> Unit,
     onClearChat: () -> Unit,
     onOpenFriends: () -> Unit,
@@ -120,7 +122,11 @@ fun ChatScreen(
     val startVoice = {
         permissionDeniedNotice = false
         voiceHelper.startListening(languageTag = currentLanguage.bcp47Tag) { spokenText ->
-            onSendVoiceMessage(spokenText)
+            if (isEmergencyVoiceCommand(spokenText)) {
+                onTriggerSos()
+            } else {
+                onSendVoiceMessage(spokenText)
+            }
         }
     }
 

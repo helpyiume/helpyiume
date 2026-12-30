@@ -486,6 +486,24 @@ class HelpTumeViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { preferences.setNickname(nickname) }
     }
 
+    fun saveEmergencyContact(
+        parentName: String,
+        parentPhone: String,
+        parentBackupPhone: String,
+        childName: String,
+        note: String,
+    ) {
+        viewModelScope.launch {
+            preferences.saveEmergencyContact(
+                parentName = parentName,
+                parentPhone = parentPhone,
+                parentBackupPhone = parentBackupPhone,
+                childName = childName,
+                note = note,
+            )
+        }
+    }
+
     fun updateShortAnswers(enabled: Boolean) {
         viewModelScope.launch { preferences.setShortAnswersOnly(enabled) }
     }

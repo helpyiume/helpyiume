@@ -32,6 +32,10 @@ class ParentPreferences(private val context: Context) {
         val APP_MODE = stringPreferencesKey("app_mode")
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
         val ROMANIA_COUNTY_CODE = stringPreferencesKey("romania_county_code")
+        val PARENT_NAME = stringPreferencesKey("parent_name")
+        val PARENT_PHONE = stringPreferencesKey("parent_phone")
+        val PARENT_BACKUP_PHONE = stringPreferencesKey("parent_backup_phone")
+        val PARENT_EMERGENCY_NOTE = stringPreferencesKey("parent_emergency_note")
     }
 
     val settingsFlow: Flow<ParentSettings> = context.parentPrefsDataStore.data.map { prefs ->
@@ -53,6 +57,10 @@ class ParentPreferences(private val context: Context) {
             appMode = AppMode.fromId(prefs[Keys.APP_MODE]),
             languageCode = prefs[Keys.LANGUAGE_CODE] ?: "ro",
             romaniaCountyCode = prefs[Keys.ROMANIA_COUNTY_CODE].orEmpty(),
+            parentName = prefs[Keys.PARENT_NAME].orEmpty(),
+            parentPhone = prefs[Keys.PARENT_PHONE].orEmpty(),
+            parentBackupPhone = prefs[Keys.PARENT_BACKUP_PHONE].orEmpty(),
+            parentEmergencyNote = prefs[Keys.PARENT_EMERGENCY_NOTE].orEmpty(),
         )
     }
 
@@ -139,6 +147,27 @@ class ParentPreferences(private val context: Context) {
         context.parentPrefsDataStore.edit { prefs ->
             val current = prefs[Keys.TOTAL_STARS] ?: 0
             prefs[Keys.TOTAL_STARS] = current + count
+        }
+    }
+
+    suspend fun saveEmergencyContact(
+        parentName: String,
+        parentPhone: String,
+        parentBackupPhone: String,
+        childName: String,
+        note: String,
+    ) {
+        val cleanParentName = parentName.trim().take(40)
+        val cleanPhone = parentPhone.filter { it.isDigit() || it == '+' || it == ' ' || it == '-' }.trim().take(24)
+        val cleanBackup = parentBackupPhone.filter { it.isDigit() || it == '+' || it == ' ' || it == '-' }.trim().take(24)
+        val cleanChildName = childName.trim().take(24)
+        val cleanNote = note.trim().take(120)
+        context.parentPrefsDataStore.edit { prefs ->
+            prefs[Keys.PARENT_NAME] = cleanParentName
+            prefs[Keys.PARENT_PHONE] = cleanPhone
+            prefs[Keys.PARENT_BACKUP_PHONE] = cleanBackup
+            prefs[Keys.NICKNAME] = cleanChildName
+            prefs[Keys.PARENT_EMERGENCY_NOTE] = cleanNote
         }
     }
 }

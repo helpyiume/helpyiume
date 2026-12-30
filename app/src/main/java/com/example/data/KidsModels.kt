@@ -232,6 +232,10 @@ data class ParentSettings(
     val appMode: AppMode = AppMode.CHILD,
     val languageCode: String = "ro",
     val romaniaCountyCode: String = "",
+    val parentName: String = "",
+    val parentPhone: String = "",
+    val parentBackupPhone: String = "",
+    val parentEmergencyNote: String = "",
 ) {
     val ageTier: AgeTier get() = AgeTier.fromAge(ageYears)
 

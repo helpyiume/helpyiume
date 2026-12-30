@@ -57,6 +57,7 @@ import com.example.R
 import com.example.data.AdminRepository
 import com.example.data.AppMode
 import com.example.data.SocialRepository
+import com.example.ui.components.SosEmergencyDialog
 import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ChatScreen
@@ -194,6 +195,7 @@ private fun AuthenticatedHelpTumeContent(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showAdminPanel by rememberSaveable { mutableStateOf(false) }
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
+    var showSosDialog by rememberSaveable { mutableStateOf(false) }
 
     val handleSignOut: () -> Unit = {
         viewModel.stopSpeaking()
@@ -232,7 +234,15 @@ private fun AuthenticatedHelpTumeContent(
             onUpdateProfileAndColor = viewModel::updateProfileAndColor,
             onUpdateColor = viewModel::updateColor,
             onClearChildChat = viewModel::clearChat,
+            onSaveEmergencyContact = viewModel::saveEmergencyContact,
+            onOpenSosDialog = { showSosDialog = true },
         )
+        if (showSosDialog) {
+            SosEmergencyDialog(
+                settings = settings,
+                onDismiss = { showSosDialog = false },
+            )
+        }
         return
     }
 
@@ -389,6 +399,7 @@ private fun AuthenticatedHelpTumeContent(
                             onOpenQuiz = { currentTab = AppTab.QUIZ },
                             onOpenColorPicker = { showColorPicker = true },
                             onOpenSettings = { showSettings = true },
+                            onOpenSos = { showSosDialog = true },
                             onSwitchMode = { mode -> viewModel.setAppMode(mode) },
                         )
 
@@ -402,6 +413,7 @@ private fun AuthenticatedHelpTumeContent(
                             speakingId = speakingId,
                             onSendMessage = { viewModel.sendMessage(it, speakReply = false) },
                             onSendVoiceMessage = { viewModel.sendMessage(it, speakReply = true) },
+                            onTriggerSos = { showSosDialog = true },
                             onRetry = viewModel::retryLastChat,
                             onClearChat = viewModel::clearChat,
                             onOpenFriends = { currentTab = AppTab.FRIENDS },
@@ -473,6 +485,14 @@ private fun AuthenticatedHelpTumeContent(
                 onSelectProfile = viewModel::updateProfileAndColor,
                 onSelectColor = viewModel::updateColor,
                 onDismiss = { showColorPicker = false },
+            )
+        }
+
+        if (showSosDialog) {
+            SosEmergencyDialog(
+                settings = settings,
+                onOpenParentSetup = { viewModel.setAppMode(AppMode.PARENT) },
+                onDismiss = { showSosDialog = false },
             )
         }
     }

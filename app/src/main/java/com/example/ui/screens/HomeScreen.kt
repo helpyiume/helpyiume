@@ -60,6 +60,7 @@ import com.example.data.KidsPrompts
 import com.example.data.ParentSettings
 import com.example.ui.components.MascotAvatar
 import com.example.ui.components.ModeTogglePill
+import com.example.ui.components.SosHomeCard
 import com.example.ui.components.StarsBadge
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -73,6 +74,7 @@ fun HomeScreen(
     onOpenQuiz: () -> Unit,
     onOpenColorPicker: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSos: () -> Unit = {},
     onSwitchMode: (AppMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -268,6 +270,14 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+
+            // Emergency SOS card for quick access to parent's name & phone number
+            item {
+                SosHomeCard(
+                    settings = settings,
+                    onClick = onOpenSos,
+                )
             }
 
             // Primary Chat action card
