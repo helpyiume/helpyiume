@@ -42,13 +42,26 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
+          is_valid_gs() {
+            [ -s "$1" ] && python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert 'project_info' in d and 'client' in d" "$1" 2>/dev/null
+          }
+          if is_valid_gs app/google-services.json; then
+            echo "Valid app/google-services.json found in repository."
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-            echo "Wrote app/google-services.json from GitHub secret."
-          elif [ -f app/google-services.json ]; then
-            echo "Using app/google-services.json from repository."
+            if is_valid_gs app/google-services.json; then
+              echo "Wrote valid app/google-services.json from GitHub secret."
+            else
+              echo "ERROR: GOOGLE_SERVICES_JSON secret is not valid google-services.json!"
+              exit 1
+            fi
+          elif is_valid_gs app/google-service.json; then
+            cp app/google-service.json app/google-services.json
+            echo "Copied valid app/google-service.json to app/google-services.json."
           else
-            echo "WARNING: app/google-services.json is missing. APK will compile, but Firebase features require google-services.json."
+            echo "ERROR: No valid app/google-services.json found! Add GOOGLE_SERVICES_JSON secret or valid app/google-services.json."
+            ls -la app/
+            exit 1
           fi
 
       - name: Prepare debug signing keystore
@@ -83,6 +96,11 @@ jobs:
             unzip -q /tmp/gradle.zip -d /tmp/gradle-dist
             /tmp/gradle-dist/gradle-9.3.1/bin/gradle :app:assembleDebug --no-daemon --stacktrace
           fi
+          if ! grep -rq "google_app_id" app/build/generated/res/ 2>/dev/null; then
+            echo "ERROR: google_app_id was NOT generated from app/google-services.json!"
+            exit 1
+          fi
+          echo "Verified google_app_id is present in generated APK resources."
 
       - name: Upload Helptiume APK
         uses: actions/upload-artifact@v4
